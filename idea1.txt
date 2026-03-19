@@ -1,0 +1,284 @@
+# TerraChain — LandLedger
+
+**Slogan:** *Transparent titles. Tamper-proof history. Transfers in days.*
+
+---
+
+## 1. Title & Slogan
+
+**Project name:** TerraChain — LandLedger
+
+**One-line slogan:** Transparent titles, tamper-proof history, transfers in days.
+
+**Team:** Senior Blockchain Architect, Smart-Contract Engineer, Full-Stack Developer, Legal-Tech Specialist, Product Manager
+
+---
+
+## 2. Problem Statement
+
+Land ownership systems in many jurisdictions suffer from a set of interrelated problems that create vast economic inefficiency and social injustice:
+
+* **Lack of transparency:** Records are fragmented across agencies, paper registers, and local offices. Provenance is difficult to verify without time-consuming manual checks that can take weeks or months per parcel.
+* **Double-spending / multiple sales:** The same parcel can be fraudulently sold multiple times when authoritative ownership status is unclear or outdated, with no single source of truth to adjudicate competing claims.
+* **Record tampering & forgery:** Paper documents can be forged or altered; centralized databases are vulnerable to both insider corruption and catastrophic data loss from disasters or cyberattacks.
+* **Backlog of disputes:** Courts and land offices are overwhelmed by historical and ongoing disputes, which can account for approximately 48% of contested titles in high-risk regions, locking up productive capital and creating lasting social friction.
+* **Exclusion of the unbanked:** People without formal property titles cannot use land as collateral to access credit, perpetuating a cycle of poverty and limiting macroeconomic development.
+* **High transaction costs:** Legal fees, notary costs, travel to government offices, and manual verification steps add significant friction and expense to every legitimate transfer.
+
+**Scale of the problem:** The World Bank estimates that unregistered or insecure land tenure affects more than 70% of land in developing economies, representing trillions of dollars of unproductive "dead capital." The economic cost of unresolved disputes and frozen transfers is felt by individuals, financial institutions, and governments alike.
+
+---
+
+## 3. The Solution (High-Level)
+
+TerraChain applies decentralized ledger technology to create a verifiable, immutable, and live record of land titles and transaction history.
+
+**Unlike traditional digitization systems, TerraChain does not just store land records digitally — it cryptographically guarantees their integrity.**
+
+* **Decentralized, immutable ledger:** Every registered parcel has an on-chain anchor recording cryptographic proofs of title events (registration, attestation, transfer). Once recorded, history is tamper-evident and auditable by any party with network access, eliminating the possibility of silent record manipulation.
+* **Live status updates:** A parcel's current legal status (registered owner, encumbrances, dispute flags) is accessible in real time via a public explorer and authenticated APIs for authorized stakeholders including banks, courts, and government agencies.
+* **Tamper-proof history:** Document digests (SHA-256 hashes stored as IPFS CIDs) and signed attestation records are persisted such that any post-hoc alteration of off-chain documents is immediately detectable — the chain contains the canonical provenance timeline with cryptographic proof of each event's exact sequence and authorship.
+* **Permissioned governance layer:** Sensitive operations (registration, dispute resolution) require multi-signature approval from authorized roles, preventing both single-point corruption and unauthorized entry.
+
+This architecture disincentivizes fraud, eliminates manual reconciliation for verified workflows, and compresses factual verification times to enable transfers measured in days rather than months.
+
+---
+
+## 4. Technical Architecture
+
+### 4.1 Blockchain Layer
+
+| Deployment Mode | Technology | When to Use |
+|---|---|---|
+| **Permissioned** | Hyperledger Fabric or Polygon PoA | Government/regulatory pilots requiring identity control, privacy channels, and deterministic finality |
+| **Public L2** | Polygon zkEVM / Optimistic Rollup | Open auditability, lower on-chain costs, cross-border interoperability |
+| **Hybrid** | Permissioned for sensitive data + public L1 anchor | Production: best of both worlds — regulatory compliance + public verifiability |
+
+**Consensus & Finality:** Permissioned mode targets 2-second block times with BFT finality. Public L2 mode inherits Ethereum's security with ~1-second soft finality on Polygon.
+
+**Gas Cost Estimates (Polygon):**
+* `registerParcel`: ~120,000 gas ≈ $0.002 USD at current gas prices
+* `transferParcel`: ~80,000 gas ≈ $0.001 USD
+* `addAttestationRecord`: ~70,000 gas ≈ $0.001 USD
+
+### 4.2 Smart Contract Architecture
+
+The contract system is deployed as four cooperating contracts with strict role-based access control (OpenZeppelin AccessControl), emergency pausability (OpenZeppelin Pausable), and reentrancy protection (OpenZeppelin ReentrancyGuard).
+
+#### TitleRegistry Contract
+* **Purpose:** Core registry — the single source of truth for parcel existence and current ownership.
+* **Key functions:** `registerParcel`, `transferParcel`, `addAttestationRecord`, `flagDispute`, `unflagDispute`, `getAttestationsPaginated`
+* **Security:** `MAX_STRING_LENGTH = 512 bytes` enforced on all string parameters to prevent gas-griefing attacks. Multi-attestor requirement (two independent ATTESTOR_ROLE holders) for registration prevents single-point data corruption.
+* **Upgradeability:** TitleRegistryV2 (UUPS proxy pattern) extends V1 with governance token hooks and ZK-proof verification stubs, demonstrating a production-grade upgrade path.
+
+#### Transfer Contract
+* **Purpose:** Implements the initiate → approve → finalize transfer lifecycle with atomic ownership update.
+* **Security:** Prevents double-initiation (`!requests[parcelId].exists` guard), requires both seller and buyer DID approvals, blocks self-transfers, and checks registry dispute status before allowing any transfer. Cancellation requires DID authorization (seller or buyer) or DEFAULT_ADMIN_ROLE.
+* **Interface segregation:** Calls registry only through the `IRegistryTransfer` minimal interface, enabling testing with mock registries.
+
+#### Attestation Contract (standalone)
+* **Purpose:** Dedicated contract for managing the full lifecycle of attestation credentials from recognized authorities (notaries, surveyors, municipal offices).
+* **Key data:** Attestor address, document CID, timestamp, revocation flag.
+
+#### Dispute Contract (standalone)
+* **Purpose:** Tracks arbitration workflows independently of the registry, enabling multi-step dispute resolution with outcome recording.
+
+**Event Architecture:** All state-mutating functions emit indexed events (`ParcelRegistered`, `ParcelTransferred`, `AttestationAdded`, `DisputeFlagged`). The off-chain indexer subscribes to these events via WebSocket to populate the Postgres query database with sub-second latency.
+
+### 4.3 Backend & Indexer
+
+* **Runtime:** Node.js 18 (LTS) with Express.js for REST API; connects to both blockchain node (via ethers.js) and Postgres.
+* **Indexer design:** Event-driven with 3-retry exponential backoff (100ms × 2^n). Failed event batches are re-queued rather than dropped, ensuring zero event loss under transient node failures.
+* **API endpoints:** `POST /parcels`, `GET /parcels/:id`, `GET /parcels/:id/history`, `GET /parcels/:id/attestations`, `POST /transfers`, `GET /transfers/:parcelId`, `POST /auth/verify`
+* **Authentication:** API key + JWT with RBAC (roles: `admin`, `registrar`, `attestor`, `public`). All mutating endpoints require at minimum `registrar` role.
+* **Rate limiting:** Per-IP sliding window (60 req/min for public, 300 req/min for authenticated roles).
+
+### 4.4 Off-chain Storage
+
+| Data Type | Storage | Why |
+|---|---|---|
+| Scanned deeds, survey maps | IPFS (Pinata/Filecoin pinning) | Content-addressed, censorship-resistant, low cost |
+| GIS/geospatial data | IPFS + PostGIS extension | Spatial queries on parcel boundaries |
+| UI query cache | PostgreSQL 16 | Complex joins, full-text search, fast read path |
+| Event stream | PostgreSQL (append-only table) | Complete audit log for compliance reporting |
+
+**IPFS CID lifecycle:** Files are uploaded → CID computed → CID stored on-chain as the authoritative hash → Pinata pinning job preserves availability. Any tampering of the off-chain file produces a different CID, immediately detectable by comparing against the on-chain record.
+
+### 4.5 Identity & KYC
+
+* **DID standard:** W3C Decentralized Identifiers (DIDs) with `did:ethr` method for Ethereum-compatible wallets or `did:web` for government portals.
+* **Government ID binding:** KYC providers (Aadhaar eKYC for India, UIDAI API, or equivalent) attest the DID-to-national-ID mapping by submitting a signed attestation on-chain. Once bound, the DID is the permanent, portable identity anchor for all land records.
+* **Key management tiers:**
+  1. Hardware wallets (Ledger/Trezor) — recommended for high-value owners
+  2. Secure mobile wallets (WalletConnect-compatible) — default for citizens
+  3. Custodial recovery (government-administered key escrow) — fallback for lost keys, subject to legal process
+* **Zero-knowledge extensions (V2+):** ZK-SNARK proofs allow ownership verification without revealing the full owner DID to public observers, supporting privacy requirements in certain jurisdictions.
+
+### 4.6 Frontend
+
+* **Framework:** Next.js 14 (App Router) with TypeScript — server-side rendering for SEO and fast initial load.
+* **Map view:** Leaflet.js + OpenStreetMap tiles (or Mapbox for higher resolution) with clickable parcel polygons overlaid from GIS data.
+* **Wallet integration:** WalletConnect v2 (supports MetaMask, Coinbase Wallet, Trust Wallet, hardware wallets).
+* **Mobile-first design:** Tailwind CSS responsive grid; tested on low-end Android devices to serve regions where smartphone access exceeds desktop penetration and land disputes are highest.
+* **Explorer:** Public-access parcel timeline view showing the full chain of events (registration → attestations → transfers → dispute flags) with links to IPFS documents.
+
+---
+
+## 5. Key Features
+
+### 5.1 Trust-Anchored Entry
+Initial data entry requires multi-signature approval from **two independent officials** (e.g., licensed Surveyor + Registrar), both of whom must hold the `ATTESTOR_ROLE` on-chain. Neither can register a parcel alone. This two-of-two threshold eliminates single-point corruption at the critical oracle entry point and creates a permanent, on-chain record of who validated each registration.
+
+### 5.2 Fractional Ownership
+Tokenize ownership shares as ERC-1155 multi-tokens to represent co-owned parcels, subdivided rights, or time-share arrangements. Enables:
+* Partial sales (sell 30% of a parcel without subdividing it)
+* Fractional mortgages (use your ownership share as loan collateral)
+* More liquid land markets in regions where full-parcel sales are rare due to inherited or communal ownership
+
+### 5.3 Automated Verification & Compliance Checks
+Smart contracts perform on-chain verification at every transfer:
+* Confirm parcel exists and is not disputed
+* Confirm seller DID matches current registry owner
+* Confirm both seller and buyer have approved (multi-sig gate)
+* Reject any transfer if on-chain history or required attestations are missing
+
+This automation eliminates manual title search delays that traditionally account for 30–60% of total transfer time.
+
+### 5.4 Instant Transfer (Conditions-Met Path)
+When all preconditions are satisfied (payment verified via on-chain escrow or trusted oracle, all attestations present, no disputes), the `finalizeTransfer` call atomically updates ownership in a single transaction. The explorer reflects the new owner within one block (~2 seconds on Polygon), compared to weeks or months in paper-based systems.
+
+### 5.5 Public Audit Explorer
+A fully public web explorer provides:
+* Full parcel timeline: registration → attestations → transfers → dispute flags
+* Downloadable IPFS documents with hash verification
+* Ownership history with timestamped events
+* Real-time dispute status
+
+Banks, prospective buyers, and auditors can evaluate title cleanliness in under 60 seconds — eliminating the need for expensive manual title searches.
+
+### 5.6 Legal Attestation Layer
+Government authorities, licensed notaries, and certified surveyors append legally meaningful attestations on-chain. Each attestation is:
+* Cryptographically signed by the attestor's Ethereum address
+* Linked to the off-chain document CID
+* Timestamped using `block.timestamp`
+* Permanently part of the parcel's provenance history
+
+This bridges technical provenance with legal recognition, providing the evidentiary chain required by courts and lenders.
+
+### 5.7 Dispute Management Workflow
+The dispute lifecycle is encoded in the contract:
+1. `DISPUTE_ROLE` holder flags a parcel with a documented reason (CID of evidence packet)
+2. Parcel is frozen — transfers are blocked until the dispute is resolved
+3. Arbitration outcome is recorded on-chain via `unflagDispute` with outcome CID
+4. Full dispute history is immutable and auditable
+
+---
+
+## 6. Implementation Steps (Hackathon Roadmap)
+
+The roadmap below is tuned for a 48-hour hackathon MVP with clear, demonstrable deliverables at each phase boundary.
+
+### Phase 1 (Hours 0–12): Core Contracts & Dev Environment
+
+* Scaffold Hardhat project; configure Solidity 0.8.24 compiler, OpenZeppelin v5.
+* Implement `TitleRegistry.sol` with `registerParcel`, `transferParcel`, `addAttestationRecord`, `flagDispute`, `unflagDispute`, paginated attestation query.
+* Implement `Transfer.sol` with initiate/approve/finalize/cancel lifecycle.
+* Deploy AccessControl roles; write 30+ unit tests covering happy paths, access control, input validation, pausable, dispute guards, and pagination edge cases.
+* Configure Hardhat local node with pre-seeded test accounts.
+
+### Phase 2 (Hours 12–24): Frontend & Wallet Integration
+
+* Bootstrap Next.js 14 app with Tailwind CSS and WalletConnect v2.
+* Build map view (Leaflet + OpenStreetMap) with parcel polygon overlay from GeoJSON seed data.
+* Implement parcel registration flow: upload metadata form → IPFS upload (Pinata API) → compute CID → call `registerParcel` via ethers.js.
+* Wire attestation and transfer approval UI flows.
+* Mobile-responsive layout; test on Chrome DevTools mobile emulation.
+
+### Phase 3 (Hours 24–36): Backend Indexer & Off-chain Storage
+
+* Implement Node.js/Express REST API with JWT auth middleware and role-based guards.
+* Set up PostgreSQL schema: `parcels`, `attestations`, `transfer_requests`, `events` tables.
+* Implement event indexer: subscribe to contract events via WebSocket provider, parse events, upsert into Postgres with 3-retry exponential backoff.
+* Implement `deployClient.js` with full ABI stubs for all contract functions including `getAttestationsPaginated` and `cancelTransfer` (matching exact contract signatures).
+* Add `GET /parcels/:id/history` endpoint backed by the indexed event log.
+
+### Phase 4 (Hours 36–48): Testnet Deploy, Integration Tests & Pitch
+
+* Deploy contracts to Mumbai testnet (Polygon) or Sepolia (Ethereum L1 test); configure indexer to point at testnet RPC.
+* Run integration test suite: full transfer flow (register → attest → initiate → approve → finalize), dispute flow (flag → freeze → resolve), cancellation flow.
+* Prepare three demo scenarios: (1) clean transfer in under 60 seconds, (2) disputed parcel blocking transfer, (3) fractional ownership sale.
+* Finalize pitch deck with live demo script and impact metrics slide.
+
+---
+
+## 7. Impact Analysis
+
+### 7.1 Economic Impact
+
+| Metric | Baseline | TerraChain Target |
+|---|---|---|
+| Average transfer time | 3–24 months (paper-based) | **1–7 days** (validated digital workflow) |
+| Dispute rate | ~48% contested (high-risk regions) | **≤1%** in governed pilot |
+| Cost per transfer | $500–$5,000 (legal, notary, travel) | **<$50** (automation + digitization) |
+| Capital unlocked (pilot city) | Billions locked in unresolved disputes | Partial unlock estimated at 10–30% of frozen value |
+
+* **Unlocking dead capital:** Clearing disputed titles enables sales, mortgage lending, and development on previously frozen assets, directly increasing GDP contribution from the land sector.
+* **Credit access:** With secure, verifiable titles as collateral, landowners can access formal credit markets for the first time, funding business formation and household investment.
+* **Lower transaction costs:** Automation and on-chain verification eliminate the need for multiple attorneys, physical notaries, and manual registry visits — reducing per-transfer costs by an estimated 80–95%.
+
+### 7.2 Social Impact
+
+* **Equity & fairness:** Clear, auditable ownership reduces the ability of powerful actors to forge or manipulate records at the expense of vulnerable populations (women, minorities, rural communities).
+* **Reduced court backlog:** Evidence-based, on-chain dispute history accelerates judicial resolution. Judges can access an immutable provenance timeline rather than sifting through conflicting paper claims.
+* **Financial inclusion:** Formal property titles enable unbanked populations to participate in the formal financial system, with downstream effects on education, healthcare, and poverty reduction.
+* **Disaster resilience:** When natural disasters destroy physical records, blockchain + IPFS records survive independently of any single location or institution.
+
+### 7.3 Competitive Differentiation
+
+| Capability | Traditional Registry | Simple Digitization | TerraChain |
+|---|---|---|---|
+| Tamper-proof history | No | No (centralized DB) | Yes (on-chain hash anchoring) |
+| Real-time dispute status | No | Partial | Yes |
+| Instant transfer finality | No | No | Yes (atomic on-chain) |
+| Multi-jurisdictional portability | No | No | Yes (DID + public chain) |
+| Legal attestation chain | Paper | Scanned PDFs | Yes (on-chain + IPFS) |
+| Open public auditability | No | No | Yes (public explorer) |
+
+---
+
+## 8. Risks & Mitigation
+
+| Risk | Impact | Likelihood | Mitigation |
+|---|---|---|---|
+| **Garbage-In / Oracle Problem:** False data entered at registration becomes permanently "true" on-chain | High | Medium | Trust-Anchored Entry with mandatory two-of-two multisig (Surveyor + Registrar); on-chain attestation logs; staking/slashing mechanism for attestors in V2 |
+| **Key Loss by Landowners:** Lost private keys freeze ownership indefinitely | High | Medium | Social recovery wallets (Gnosis Safe guardian model); government custodial key escrow with legal process for recovery |
+| **Legal Non-Recognition:** On-chain record may not carry legal weight without legislative backing | High | Medium-High | Government attestation layer creates legal bridge; pilot regulatory sandbox with national land authority; target jurisdictions with existing e-registry laws |
+| **Network Partition / RPC Outage:** Indexer loses sync with chain | Medium | Low | 3-retry exponential backoff; last-processed-block cursor with restart recovery; multi-provider RPC fallback (Infura + Alchemy + self-hosted node) |
+| **Regulatory Reversal:** Government may prohibit blockchain-based registries | Medium | Low | Permissioned Fabric mode maintains full government control; canonical data can be migrated off-chain if required |
+| **Smart Contract Vulnerability:** Undetected bug could allow unauthorized transfer or record corruption | Critical | Low | Hardhat test suite (34+ tests), OpenZeppelin base contracts, planned third-party audit before mainnet; emergency pause mechanism (PAUSER_ROLE) for immediate circuit-breaking |
+| **Scalability Under Load:** High-volume registration campaigns could saturate the chain | Medium | Low | Polygon L2 handles 7,000+ TPS; batch registration via multicall; off-chain queue with on-chain settlement |
+
+---
+
+## 9. Codebase Summary
+
+The hackathon implementation delivers a fully functional end-to-end system:
+
+* **`contracts/TitleRegistry.sol`** — Core registry with role-based access control, pausable, reentrancy-safe; enforces `MAX_STRING_LENGTH = 512` on all string inputs to prevent gas griefing; includes `getAttestationsPaginated` for scalable history queries.
+* **`contracts/TitleRegistryV2.sol`** — UUPS upgradeable proxy extension demonstrating production upgrade path.
+* **`contracts/Transfer.sol`** — Full initiate/approve/finalize/cancel lifecycle; prevents overwriting pending transfers; DID-authorized cancellation.
+* **`contracts/Attestation.sol`** — Standalone attestation registry with revocation support.
+* **`contracts/Dispute.sol`** — Dispute tracking with multi-step resolution workflow.
+* **`backend/src/indexer-pg.js`** — Event indexer with 3-retry exponential backoff and failed-batch re-queuing.
+* **`backend/src/deployClient.js`** — ABI-complete contract client including `getAttestationsPaginated` and `cancelTransfer`.
+* **`tests/`** — 34 passing tests covering core flows, input validation, pausable, dispute guards, access control, cancellation, string limits, and pagination.
+
+---
+
+## Closing (Pitch-Ready Summary)
+
+TerraChain (LandLedger) delivers a pragmatic, legally cognizant blockchain foundation for land registration and transfer. By combining permissioned governance, strong identity/KYC binding, off-chain IPFS document storage, and a smart contract workflow that faithfully models real legal processes (dual-attestor registration, attestation chains, dispute flags, multisig transfers), the system makes land ownership transparent, tamper-proof, and fast to transfer. The hackathon MVP demonstrates the core technical and legal bridging components required to reduce disputes to single-digit percentages and compress transfer timelines from months to days — a compelling proposition for governments, development banks, and citizens across the developing world.
+
+---
+
+*Prepared by: Senior Blockchain Architect & Product Manager — TerraChain Team*
