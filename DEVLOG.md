@@ -15,3 +15,4 @@
 - 2026-06-08: Left a reminder to expand the examples section when there is a quiet moment.
 - 2026-10-26: Drafted a few bullet points to expand into proper docs later.
 - 2026-12-31: looked at the file tree and noted a cleanup for later.
+- 2026-04-28: Double-checked a few assumptions in the docs and left a note to verify them.
