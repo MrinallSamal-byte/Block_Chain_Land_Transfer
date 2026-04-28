@@ -4,3 +4,4 @@
 - 2026-03-25: Noted a small improvement for the error messages and moved on.
 - 2026-04-01: Jotted down one edge case worth checking when there is time.
 - 2026-04-06: Reviewed pending ideas and picked one small one to try next.
+- 2026-04-28: Looked at the examples again and wrote down one idea to make them clearer.
