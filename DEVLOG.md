@@ -6,3 +6,4 @@
 - 2026-04-06: Reviewed pending ideas and picked one small one to try next.
 - 2026-04-28: Looked at the examples again and wrote down one idea to make them clearer.
 - 2026-05-05: Short tidy-up of my personal notes for this repo.
+- 2026-05-08: Spent a little time reviewing recent changes and checking nothing obvious was missed.
