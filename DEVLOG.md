@@ -7,3 +7,4 @@
 - 2026-04-28: Looked at the examples again and wrote down one idea to make them clearer.
 - 2026-05-05: Short tidy-up of my personal notes for this repo.
 - 2026-05-08: Spent a little time reviewing recent changes and checking nothing obvious was missed.
+- 2026-05-18: Added a reminder to look at naming consistency in a future pass.
