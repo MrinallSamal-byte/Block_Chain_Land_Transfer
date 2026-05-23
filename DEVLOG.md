@@ -9,3 +9,4 @@
 - 2026-05-08: Spent a little time reviewing recent changes and checking nothing obvious was missed.
 - 2026-05-18: Added a reminder to look at naming consistency in a future pass.
 - 2026-05-20: Light docs review: the wording in the intro could be tightened a little.
+- 2026-05-23: Small pause to sketch the next tweak on paper; details saved for later.
