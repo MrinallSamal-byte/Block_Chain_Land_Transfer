@@ -11,3 +11,4 @@
 - 2026-05-20: Light docs review: the wording in the intro could be tightened a little.
 - 2026-05-23: Small pause to sketch the next tweak on paper; details saved for later.
 - 2026-05-26: Checked for leftover placeholders in the notes and flagged two for later.
+- 2026-06-01: Noted that the examples could use one more short walkthrough.
