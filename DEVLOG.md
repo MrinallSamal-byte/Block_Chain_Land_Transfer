@@ -12,3 +12,4 @@
 - 2026-05-23: Small pause to sketch the next tweak on paper; details saved for later.
 - 2026-05-26: Checked for leftover placeholders in the notes and flagged two for later.
 - 2026-06-01: Noted that the examples could use one more short walkthrough.
+- 2026-06-08: Left a reminder to expand the examples section when there is a quiet moment.
