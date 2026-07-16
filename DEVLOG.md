@@ -16,3 +16,4 @@
 - 2026-10-26: Drafted a few bullet points to expand into proper docs later.
 - 2026-12-31: looked at the file tree and noted a cleanup for later.
 - 2026-04-28: Double-checked a few assumptions in the docs and left a note to verify them.
+- 2026-07-16: Noted that a short example would help explain the main entry point.
