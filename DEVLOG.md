@@ -17,3 +17,4 @@
 - 2026-12-31: looked at the file tree and noted a cleanup for later.
 - 2026-04-28: Double-checked a few assumptions in the docs and left a note to verify them.
 - 2026-07-16: Noted that a short example would help explain the main entry point.
+- 2026-08-07: Quick planning pass: broke the next bit of work into smaller steps.
