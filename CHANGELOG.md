@@ -1,0 +1,106 @@
+# Changelog
+
+## December 2026
+
+Documentation improvement series (docs-only PRs). Each entry is one merged PR from this series.
+
+- 2026-01-01: Add land registry backend server operations handbook note (Dec 2026 docs #001).
+- 2026-01-04: Add database migrations operations handbook note (Dec 2026 docs #002).
+- 2026-01-08: Add registry indexer operations handbook note (Dec 2026 docs #003).
+- 2026-01-11: Add postgres indexer operations handbook note (Dec 2026 docs #004).
+- 2026-01-15: Add ipfs integration operations handbook note (Dec 2026 docs #005).
+- 2026-01-18: Add auth middleware operations handbook note (Dec 2026 docs #006).
+- 2026-01-22: Add rate limit middleware operations handbook note (Dec 2026 docs #007).
+- 2026-01-25: Add attestation routes operations handbook note (Dec 2026 docs #008).
+- 2026-01-29: Add auth routes operations handbook note (Dec 2026 docs #009).
+- 2026-02-01: Add registration routes operations handbook note (Dec 2026 docs #010).
+- 2026-02-05: Add transfer routes operations handbook note (Dec 2026 docs #011).
+- 2026-02-08: Add parcel explorer component operations handbook note (Dec 2026 docs #012).
+- 2026-02-12: Add parcel form component operations handbook note (Dec 2026 docs #013).
+- 2026-02-15: Add mobile navigation operations handbook note (Dec 2026 docs #014).
+- 2026-02-19: Add explorer page operations handbook note (Dec 2026 docs #015).
+- 2026-02-22: Add transfer page operations handbook note (Dec 2026 docs #016).
+- 2026-02-26: Add register page operations handbook note (Dec 2026 docs #017).
+- 2026-03-01: Add proxy deployment script operations handbook note (Dec 2026 docs #018).
+- 2026-03-05: Add title registry tests operations handbook note (Dec 2026 docs #019).
+- 2026-03-08: Add backend auth tests operations handbook note (Dec 2026 docs #020).
+- 2026-03-12: Add land registry backend server troubleshooting guide note (Dec 2026 docs #021).
+- 2026-03-15: Add database migrations troubleshooting guide note (Dec 2026 docs #022).
+- 2026-03-19: Add registry indexer troubleshooting guide note (Dec 2026 docs #023).
+- 2026-03-22: Add postgres indexer troubleshooting guide note (Dec 2026 docs #024).
+- 2026-03-26: Add ipfs integration troubleshooting guide note (Dec 2026 docs #025).
+- 2026-03-29: Add auth middleware troubleshooting guide note (Dec 2026 docs #026).
+- 2026-04-02: Add rate limit middleware troubleshooting guide note (Dec 2026 docs #027).
+- 2026-04-05: Add attestation routes troubleshooting guide note (Dec 2026 docs #028).
+- 2026-04-09: Add auth routes troubleshooting guide note (Dec 2026 docs #029).
+- 2026-04-12: Add registration routes troubleshooting guide note (Dec 2026 docs #030).
+- 2026-04-16: Add transfer routes troubleshooting guide note (Dec 2026 docs #031).
+- 2026-04-19: Add parcel explorer component troubleshooting guide note (Dec 2026 docs #032).
+- 2026-04-23: Add parcel form component troubleshooting guide note (Dec 2026 docs #033).
+- 2026-04-26: Add mobile navigation troubleshooting guide note (Dec 2026 docs #034).
+- 2026-04-30: Add explorer page troubleshooting guide note (Dec 2026 docs #035).
+- 2026-05-03: Add transfer page troubleshooting guide note (Dec 2026 docs #036).
+- 2026-05-07: Add register page troubleshooting guide note (Dec 2026 docs #037).
+- 2026-05-10: Add proxy deployment script troubleshooting guide note (Dec 2026 docs #038).
+- 2026-05-14: Add title registry tests troubleshooting guide note (Dec 2026 docs #039).
+- 2026-05-17: Add backend auth tests troubleshooting guide note (Dec 2026 docs #040).
+- 2026-05-21: Add land registry backend server accessibility checklist note (Dec 2026 docs #041).
+- 2026-05-24: Add database migrations accessibility checklist note (Dec 2026 docs #042).
+- 2026-05-28: Add registry indexer accessibility checklist note (Dec 2026 docs #043).
+- 2026-05-31: Add postgres indexer accessibility checklist note (Dec 2026 docs #044).
+- 2026-06-04: Add ipfs integration accessibility checklist note (Dec 2026 docs #045).
+- 2026-06-07: Add auth middleware accessibility checklist note (Dec 2026 docs #046).
+- 2026-06-11: Add rate limit middleware accessibility checklist note (Dec 2026 docs #047).
+- 2026-06-14: Add attestation routes accessibility checklist note (Dec 2026 docs #048).
+- 2026-06-18: Add auth routes accessibility checklist note (Dec 2026 docs #049).
+- 2026-06-21: Add registration routes accessibility checklist note (Dec 2026 docs #050).
+- 2026-06-25: Add transfer routes accessibility checklist note (Dec 2026 docs #051).
+- 2026-06-28: Add parcel explorer component accessibility checklist note (Dec 2026 docs #052).
+- 2026-07-02: Add parcel form component accessibility checklist note (Dec 2026 docs #053).
+- 2026-07-05: Add mobile navigation accessibility checklist note (Dec 2026 docs #054).
+- 2026-07-09: Add explorer page accessibility checklist note (Dec 2026 docs #055).
+- 2026-07-12: Add transfer page accessibility checklist note (Dec 2026 docs #056).
+- 2026-07-16: Add register page accessibility checklist note (Dec 2026 docs #057).
+- 2026-07-19: Add proxy deployment script accessibility checklist note (Dec 2026 docs #058).
+- 2026-07-23: Add title registry tests accessibility checklist note (Dec 2026 docs #059).
+- 2026-07-26: Add backend auth tests accessibility checklist note (Dec 2026 docs #060).
+- 2026-07-30: Add land registry backend server testing notes note (Dec 2026 docs #061).
+- 2026-08-02: Add database migrations testing notes note (Dec 2026 docs #062).
+- 2026-08-06: Add registry indexer testing notes note (Dec 2026 docs #063).
+- 2026-08-09: Add postgres indexer testing notes note (Dec 2026 docs #064).
+- 2026-08-13: Add ipfs integration testing notes note (Dec 2026 docs #065).
+- 2026-08-16: Add auth middleware testing notes note (Dec 2026 docs #066).
+- 2026-08-20: Add rate limit middleware testing notes note (Dec 2026 docs #067).
+- 2026-08-23: Add attestation routes testing notes note (Dec 2026 docs #068).
+- 2026-08-27: Add auth routes testing notes note (Dec 2026 docs #069).
+- 2026-08-30: Add registration routes testing notes note (Dec 2026 docs #070).
+- 2026-09-03: Add transfer routes testing notes note (Dec 2026 docs #071).
+- 2026-09-06: Add parcel explorer component testing notes note (Dec 2026 docs #072).
+- 2026-09-10: Add parcel form component testing notes note (Dec 2026 docs #073).
+- 2026-09-13: Add mobile navigation testing notes note (Dec 2026 docs #074).
+- 2026-09-17: Add explorer page testing notes note (Dec 2026 docs #075).
+- 2026-09-20: Add transfer page testing notes note (Dec 2026 docs #076).
+- 2026-09-23: Add register page testing notes note (Dec 2026 docs #077).
+- 2026-09-27: Add proxy deployment script testing notes note (Dec 2026 docs #078).
+- 2026-09-30: Add title registry tests testing notes note (Dec 2026 docs #079).
+- 2026-10-04: Add backend auth tests testing notes note (Dec 2026 docs #080).
+- 2026-10-07: Add land registry backend server maintenance checklist note (Dec 2026 docs #081).
+- 2026-10-11: Add database migrations maintenance checklist note (Dec 2026 docs #082).
+- 2026-10-14: Add registry indexer maintenance checklist note (Dec 2026 docs #083).
+- 2026-10-18: Add postgres indexer maintenance checklist note (Dec 2026 docs #084).
+- 2026-10-21: Add ipfs integration maintenance checklist note (Dec 2026 docs #085).
+- 2026-10-25: Add auth middleware maintenance checklist note (Dec 2026 docs #086).
+- 2026-10-28: Add rate limit middleware maintenance checklist note (Dec 2026 docs #087).
+- 2026-11-01: Add attestation routes maintenance checklist note (Dec 2026 docs #088).
+- 2026-11-04: Add auth routes maintenance checklist note (Dec 2026 docs #089).
+- 2026-11-08: Add registration routes maintenance checklist note (Dec 2026 docs #090).
+- 2026-11-11: Add transfer routes maintenance checklist note (Dec 2026 docs #091).
+- 2026-11-15: Add parcel explorer component maintenance checklist note (Dec 2026 docs #092).
+- 2026-11-18: Add parcel form component maintenance checklist note (Dec 2026 docs #093).
+- 2026-11-22: Add mobile navigation maintenance checklist note (Dec 2026 docs #094).
+- 2026-11-25: Add explorer page maintenance checklist note (Dec 2026 docs #095).
+- 2026-11-29: Add transfer page maintenance checklist note (Dec 2026 docs #096).
+- 2026-12-02: Add register page maintenance checklist note (Dec 2026 docs #097).
+- 2026-12-06: Add proxy deployment script maintenance checklist note (Dec 2026 docs #098).
+- 2026-12-09: Add title registry tests maintenance checklist note (Dec 2026 docs #099).
+- 2026-12-13: Add backend auth tests maintenance checklist note (Dec 2026 docs #100).
